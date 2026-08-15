@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Miguelindo's Staff Bot — Legal</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;500;600&display=swap');
+
+    /* ── DARK MODE (default) ── */
+    :root {
+      --bg:        #0f0d0d;
+      --surface:   #1a1515;
+      --border:    #2e2121;
+      --accent:    #c0392b;
+      --accent-dim:#7d2015;
+      --accent-hi: #e74c3c;
+      --text:      #ede8e8;
+      --muted:     #8a7a7a;
+      --tag-bg:    #1f1616;
+      --tag-text:  #d97070;
+      --scanline:  rgba(0,0,0,0.5);
+      --header-bg: rgba(15,13,13,0.97);
+      --callout-code-bg: #2a1c1c;
+      --env-group-bg: var(--tag-bg);
+    }
+
+    /* ── LIGHT MODE ── */
+    html.light {
+      --bg:        #f5f0f0;
+      --surface:   #ede5e5;
+      --border:    #d0c0c0;
+      --accent:    #c0392b;
+      --accent-dim:#a02010;
+      --accent-hi: #e74c3c;
+      --text:      #1a1010;
+      --muted:     #7a6060;
+      --tag-bg:    #e8dcdc;
+      --tag-text:  #b03030;
+      --scanline:  rgba(0,0,0,0.08);
+      --header-bg: rgba(245,240,240,0.97);
+      --callout-code-bg: #ddd0d0;
+      --env-group-bg: #e0d8d8;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 14px;
+      line-height: 1.75;
+      min-height: 100vh;
+      position: relative;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    /* ── SCANLINE OVERLAY ── */
+    body::before {
+      content: '';
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 2px,
+        var(--scanline) 2px,
+        var(--scanline) 4px
+      );
+      z-index: 9999;
+      opacity: 0.45;
+      transition: opacity 0.3s;
+    }
+
+    body.no-scanlines::before {
+      opacity: 0;
+    }
+
+    /* ── HEADER ── */
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 0 clamp(1rem, 4vw, 4rem);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      height: 60px;
+      position: sticky;
+      top: 0;
+      background: var(--header-bg);
+      z-index: 10;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .logo-prompt {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 15px;
+      color: var(--accent-hi);
+      user-select: none;
+    }
+
+    .logo-name {
+      font-family: 'IBM Plex Mono', monospace;
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--text);
+      letter-spacing: 0.02em;
+    }
+
+    /* hide path on very small screens */
+    .logo-path {
+      display: inline;
+    }
+
+    .logo-cursor {
+      display: inline-block;
+      width: 8px;
+      height: 13px;
+      background: var(--accent-hi);
+      margin-left: 4px;
+      vertical-align: middle;
+      animation: blink 1.1s step-end infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0; }
+    }
+
+    /* ── HEADER RIGHT ── */
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    nav {
+      display: flex;
+      gap: 0.25rem;
+    }
+
+    nav a {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 0.3rem 0.6rem;
+      border: 1px solid transparent;
+      border-radius: 3px;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+    }
+
+    nav a:hover {
+      color: var(--accent-hi);
+      border-color: var(--border);
+      background: var(--tag-bg);
+    }
+
+    /* ── TOGGLE BUTTONS ── */
+    .btn-toggle {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 0.25rem 0.55rem;
+      cursor: pointer;
+      white-space: nowrap;
+      letter-spacing: 0.03em;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+      line-height: 1.4;
+    }
+
+    .btn-toggle:hover {
+      color: var(--text);
+      border-color: var(--accent-dim);
+      background: var(--tag-bg);
+    }
+
+    /* ── HERO ── */
+    .hero {
+      padding: clamp(2.5rem, 7vw, 6rem) clamp(1rem, 4vw, 4rem) clamp(1.75rem, 4vw, 3.5rem);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent-hi);
+      margin-bottom: 1rem;
+    }
+
+    .hero-eyebrow::before {
+      content: '> ';
+      color: var(--accent-dim);
+    }
+
+    .hero h1 {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: clamp(1.2rem, 3.5vw, 2.1rem);
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+      max-width: 640px;
+      margin-bottom: 1rem;
+    }
+
+    .hero p {
+      color: var(--muted);
+      max-width: 520px;
+      font-size: 13px;
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    .hero-meta {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 1.5rem;
+    }
+
+    .tag {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--tag-text);
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 0.25rem 0.6rem;
+      letter-spacing: 0.04em;
+    }
+
+    .tag::before {
+      content: '[';
+      color: var(--accent-dim);
+      margin-right: 2px;
+    }
+    .tag::after {
+      content: ']';
+      color: var(--accent-dim);
+      margin-left: 2px;
+    }
+
+    /* ── LAYOUT ── */
+    .page {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 clamp(1rem, 4vw, 4rem);
+    }
+
+    /* ── DOC TITLE DIVIDER ── */
+    .doc-title {
+      padding: clamp(2rem, 5vw, 3rem) 0 0;
+    }
+
+    .doc-title h2 {
+      font-size: clamp(1rem, 3vw, 1.45rem);
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .doc-title h2::before {
+      content: '##';
+      color: var(--accent-hi);
+      font-size: 0.85em;
+    }
+
+    .doc-title h2::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .doc-title p {
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 0.5rem;
+      letter-spacing: 0.06em;
+    }
+
+    .doc-title p::before {
+      content: '# ';
+      color: var(--accent-dim);
+    }
+
+    /* ── SECTION ── */
+    .doc-section {
+      padding: clamp(1.75rem, 4vw, 3.5rem) 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .doc-section:last-child {
+      border-bottom: none;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .section-num {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent-hi);
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+      padding-top: 3px;
+    }
+
+    .section-header h2 {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: clamp(0.95rem, 2.5vw, 1.1rem);
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: var(--text);
+    }
+
+    /* ── PROSE ── */
+    .prose {
+      max-width: 680px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13.5px;
+      line-height: 1.8;
+    }
+
+    .prose p {
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    /* override muted for prose - keep legibility */
+    .prose p { color: #c9c0c0; }
+    html.light .prose p { color: #4a3838; }
+
+    .prose p:last-child { margin-bottom: 0; }
+
+    .prose ul, .prose ol {
+      padding-left: 1.5rem;
+      margin-bottom: 1rem;
+      list-style: none;
+    }
+
+    .prose ul li, .prose ol li { color: #c9c0c0; }
+    html.light .prose ul li,
+    html.light .prose ol li { color: #4a3838; }
+
+    .prose ul li::before {
+      content: '> ';
+      color: var(--accent-dim);
+      margin-left: -1.5rem;
+      margin-right: 0.1rem;
+    }
+
+    .prose ol {
+      counter-reset: prose-ol;
+    }
+
+    .prose ol li {
+      counter-increment: prose-ol;
+    }
+
+    .prose ol li::before {
+      content: counter(prose-ol, decimal-leading-zero) '. ';
+      color: var(--accent-dim);
+      margin-left: -1.5rem;
+    }
+
+    .prose li { margin-bottom: 0.4rem; }
+
+    .prose strong { color: var(--text); font-weight: 600; }
+
+    .prose code {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 0.1em 0.35em;
+      color: var(--tag-text);
+    }
+
+    .prose a {
+      color: var(--accent-hi);
+      text-decoration: none;
+      border-bottom: 1px solid var(--accent-dim);
+      transition: border-color 0.15s;
+    }
+
+    .prose a:hover { border-color: var(--accent-hi); }
+
+    /* ── DATA TABLE ── */
+    .data-table {
+      width: 100%;
+      max-width: 680px;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      margin: 1.25rem 0;
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    .data-table th {
+      text-align: left;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 0.5rem 1rem 0.5rem 0;
+      border-bottom: 1px solid var(--accent-dim);
+    }
+
+    .data-table td {
+      padding: 0.65rem 1rem 0.65rem 0;
+      border-bottom: 1px solid var(--border);
+      color: #c9c0c0;
+      vertical-align: top;
+    }
+
+    html.light .data-table td { color: #4a3838; }
+
+    .data-table tr:last-child td { border-bottom: none; }
+
+    .data-table td:first-child {
+      font-size: 12px;
+      color: var(--tag-text);
+      white-space: nowrap;
+      padding-right: 1.5rem;
+    }
+
+    /* mobile: stack data table */
+    @media (max-width: 600px) {
+      .data-table thead { display: none; }
+      .data-table tr { display: block; margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.75rem; }
+      .data-table tr:last-child { border-bottom: none; }
+      .data-table td { display: block; padding: 0.25rem 0; border: none; font-size: 12px; white-space: normal; }
+      .data-table td:first-child { color: var(--tag-text); font-weight: 600; padding-right: 0; }
+      .data-table td::before {
+        content: attr(data-label) ': ';
+        color: var(--muted);
+        font-size: 10px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        display: block;
+        margin-bottom: 0.1rem;
+      }
+      .data-table td:first-child::before { display: none; }
+    }
+
+    /* ── CALLOUT ── */
+    .callout {
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 3px;
+      padding: 0.9rem 1.1rem;
+      font-size: 13px;
+      color: #c9c0c0;
+      max-width: 680px;
+      margin: 1.25rem 0;
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    html.light .callout { color: #4a3838; }
+
+    .callout strong { color: var(--text); }
+
+    .callout code {
+      font-size: 12px;
+      background: var(--callout-code-bg);
+      border-radius: 2px;
+      padding: 0.1em 0.35em;
+      color: var(--tag-text);
+    }
+
+    /* ── STORAGE SOURCE BADGES ── */
+    .storage-where {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border-radius: 2px;
+      padding: 0.15rem 0.45rem;
+    }
+
+    .storage-where.mongo  { background: #122112; color: #5cb85c; border: 1px solid #1e3a1e; }
+    .storage-where.discord{ background: #12121f; color: #7289da; border: 1px solid #1e1e38; }
+    .storage-where.railway{ background: #1a1220; color: #b794f4; border: 1px solid #2a1e40; }
+
+    /* ── ENV TABLE ── */
+    .env-table {
+      width: 100%;
+      max-width: 680px;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin: 1.25rem 0;
+    }
+
+    .env-table th {
+      text-align: left;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 0.5rem 0.75rem 0.5rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .env-table td {
+      padding: 0.6rem 0.75rem 0.6rem 0;
+      border-bottom: 1px solid var(--border);
+      color: #c9c0c0;
+      vertical-align: top;
+      line-height: 1.5;
+    }
+
+    html.light .env-table td { color: #4a3838; }
+
+    .env-table tr:last-child td { border-bottom: none; }
+
+    .env-table td:first-child {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--tag-text);
+      white-space: nowrap;
+      padding-right: 1.25rem;
+    }
+
+    .env-group {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: var(--env-group-bg);
+      padding: 0.4rem 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* mobile: stack env table */
+    @media (max-width: 600px) {
+      .env-table thead { display: none; }
+      .env-table .env-group td { display: block; }
+      .env-table tr:not(.env-group-row) { display: block; margin-bottom: 0.75rem; }
+      .env-table td { display: block; padding: 0.2rem 0; border: none; font-size: 12px; white-space: normal; }
+      .env-table td:first-child { font-weight: 600; padding-right: 0; margin-bottom: 0.25rem; }
+      .env-table tr { border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
+    }
+
+    /* ── CONTACT BLOCK ── */
+    .contact-block {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent-dim);
+      border-radius: 3px;
+      padding: 0.9rem 1.2rem;
+      margin-top: 1rem;
+      max-width: 480px;
+    }
+
+    .contact-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      flex: 1;
+      min-width: 160px;
+    }
+
+    .contact-block .platform {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--accent-hi);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .contact-block .platform::before {
+      content: '$ ';
+      color: var(--accent-dim);
+    }
+
+    .contact-block .handle {
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    .contact-block .username {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .btn-dm {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: #fdf0f0;
+      background: #8b1a0f;
+      border: 1px solid #c0392b;
+      border-radius: 3px;
+      padding: 0.4rem 0.85rem;
+      text-decoration: none;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn-dm:hover {
+      background: #a82010;
+      border-color: #e74c3c;
+      color: #fff;
+    }
+
+    .btn-dm::before { content: '→'; }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.5rem clamp(1rem, 4vw, 4rem);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    footer p {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: 'IBM Plex Mono', monospace;
+      letter-spacing: 0.02em;
+    }
+
+    footer p:first-child::before {
+      content: '// ';
+      color: var(--accent-dim);
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 700px) {
+      nav { display: none; }
+      .logo-path { display: none; }
+    }
+
+    @media (max-width: 400px) {
+      .btn-toggle { font-size: 10px; padding: 0.2rem 0.4rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .logo-cursor { animation: none; opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a class="logo" href="#">
+      <span class="logo-prompt">$</span>
+      <span class="logo-name">miguelindo<span class="logo-path">/staff-bot</span><span class="logo-cursor"></span></span>
+    </a>
+    <div class="header-right">
+      <nav>
+        <a href="#tos">ToS</a>
+        <a href="#privacy">Privacy</a>
+      </nav>
+      <button class="btn-toggle" id="btn-scanlines" title="Toggle CRT scanlines">CRT: on</button>
+      <button class="btn-toggle" id="btn-theme" title="Toggle light/dark mode">dark</button>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div class="page">
+      <p class="hero-eyebrow">Legal Documents</p>
+      <h1>Terms of Service &amp; Privacy Policy</h1>
+      <p>Plain-language policies for Miguelindo's Staff Bot. No legalese, just what the bot does, what it stores, and how to reach us.</p>
+      <div class="hero-meta">
+        <span class="tag">Last updated: August 2026</span>
+        <span class="tag">Private bot</span>
+        <span class="tag">MongoDB Atlas · encrypted at rest</span>
+        <span class="tag">Hosted on Railway</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="page">
+
+    <!-- TERMS OF SERVICE -->
+
+    <div id="tos" class="doc-title">
+      <h2>Terms of Service</h2>
+      <p>Effective date: August 2026</p>
+    </div>
+
+    <div class="doc-section">
+      <div class="section-header">
+        <span class="section-num">01</span>
+        <h2>Acceptance</h2>
+      </div>
+      <div class="prose">
+        <p>By using Miguelindo's Staff Bot ("the Bot") in any Discord server, you agree to these Terms of Service. If you do not agree, please do not interact with the Bot.</p>
+        <p>These terms apply to all users, including server members, boosters, premium members, and staff, in any server where the Bot is active.</p>
+      </div>
+    </div>
+
+    <div class="doc-section">
+      <div class="section-header">
+        <span class="section-num">02</span>
+        <h2>What the Bot does</h2>
+      </div>
+      <div class="prose">
+        <p>The Bot provides the following features across connected Discord servers:</p>
+        <ul>
+          <li><strong>Cross-server moderation:</strong> staff can mute, kick, ban, and unban users across multiple servers simultaneously. All actions are logged in per-user threads in each server's reports channel.</li>
+          <li><strong>Appeals:</strong> users who have been muted or banned can submit an appeal through the Bot's webhook. Appeals are forwarded to staff channels and reviewed with Approve/Reject buttons.</li>
+          <li><strong>Custom booster roles:</strong> server boosters can create, edit, and delete personalised Discord roles with custom colours and icons.</li>
+          <li><strong>Premium (Sword Bearer) roles:</strong> the most active members receive a monthly rotating role and access to their own custom role.</li>
+          <li><strong>Manga chapter announcements:</strong> scheduled notifications when new chapters are released on MangaPlus, with a customised message per server.</li>
+          <li><strong>Moderation utilities:</strong> emoji/sticker management, channel archiving, and cross-server reports for staff.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="doc-section">
+      <div class="section-header">
+        <span class="section-num">03</span>
+        <h2>Acceptable use</h2>
+      </div>
+      <div class="prose">
+        <p>You agree not to use the Bot to:</p>
+        <ul>
+          <li>Violate <a href="https://discord.com/terms" target="_blank">Discord's Terms of Service</a> or Community Guidelines.</li>
+          <li>Harass, threaten, or abuse other users.</li>
+          <li>Attempt to exploit, manipulate, or circumvent the Bot's permission system.</li>
+          <li>Submit false or misleading appeal submissions.</li>
+          <li>Spam Bot commands or otherwise disrupt server operations.</li>
+        </ul>
+        <p>Server administrators may remove the Bot or restrict its features at any time. The Bot owner reserves the right to remove the Bot from any server that violates these terms.</p>
+      </div>
+    </div>
+
+    <div class="doc-section">
+      <div class="section-header">
+        <span class="section-num">04</span>
+        <h2>How the Bot is deployed</h2>
+      </div>
+      <div class="prose">
+        <p>This Bot does <strong>not</strong> work like a typical public Discord bot that can be added to any server and starts working immediately. Every server the Bot operates in must be <strong>manually configured by the Bot owner</strong> before it does anything at all.</p>
+        <p>Configuration is done by setting server-specific environment variables on the Bot's Railway hosting environment. Until those variables are set, the Bot is completely inert in that server — it does not respond to commands, post messages, or collect any data.</p>
+        <p>The variables configured per server include:</p>
+
+        <table class="env-table">
+          <thead>
+            <tr>
+              <th>Variable</th>
+              <th>What it controls</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="env-group-row"><td colspan="2" class="env-group">Core</td></tr>
+            <tr>
+              <td>GUILD_IDS</td>
+              <td>The explicit list of server IDs the bot is permitted to operate in. Any server not on this list is ignored entirely.</td>
+            </tr>
+            <tr>
+              <td>CHANNEL_ID</td>
+              <td>The reports thread channel where mod action logs are posted.</td>
+            </tr>
+            <tr>
+              <td>APPEALS_CHANNEL_ID</td>
+              <td>Where ban/mute appeal submissions are forwarded for staff review.</td>
+            </tr>
+            <tr>
+              <td>ERRORS_CHANNEL_ID</td>
+              <td>Where internal bot errors are reported to server staff.</td>
+            </tr>
+            <tr>
+              <td>PREFIX</td>
+              <td>The command prefix used by the server's moderation bot (e.g. Sapphire). The Bot reads messages from that bot to log mod actions.</td>
+            </tr>
+            <tr class="env-group-row"><td colspan="2" class="env-group">Booster roles</td></tr>
+            <tr>
+              <td>BOOSTER_ANCHOR_ROLE_ID<br>BOTTOM_BOOSTER_ANCHOR_ROLE_ID</td>
+              <td>Top and bottom role position anchors. Custom booster roles are created between these two roles to maintain a consistent role order.</td>
+            </tr>
+            <tr>
+              <td>IGNORED_BOOSTER_ROLES</td>
+              <td>Roles positioned between the anchors that users cannot claim (for example, the default server Booster role).</td>
+            </tr>
+            <tr>
+              <td>BOOSTER_WELCOME_CHANNEL_ID</td>
+              <td>Channel where the Bot sends a welcome message when someone boosts the server.</td>
+            </tr>
+            <tr class="env-group-row"><td colspan="2" class="env-group">Staff tiers</td></tr>
+            <tr>
+              <td>TIER1_ROLES</td>
+              <td>Role IDs for the lowest staff rank (e.g. Helper). Grants access to non-destructive commands: viewing user reports and archiving emotes.</td>
+            </tr>
+            <tr>
+              <td>TIER2_ROLES</td>
+              <td>Role IDs for mid-level staff. Grants access to cross-mute/unmute and the manga chapter check command.</td>
+            </tr>
+            <tr>
+              <td>TIER3_ROLES</td>
+              <td>Role IDs for senior staff only. Grants access to cross-ban/unban, bulk emote download, and channel purge.</td>
+            </tr>
+            <tr class="env-group-row"><td colspan="2" class="env-group">Manga announcements</td></tr>
+            <tr>
+              <td>MANGAPLUS_ID</td>
+              <td>The manga's ID on MangaPlus, used to check for new chapter releases.</td>
+            </tr>
+            <tr>
+              <td>MANGAUPDATES_CHANNEL</td>
+              <td>Channel where the new chapter announcement is posted.</td>
+            </tr>
+            <tr>
+              <td>MANGAUPDATES_ROLE</td>
+              <td>Role that gets pinged with the chapter announcement.</td>
+            </tr>
+            <tr>
+              <td>MANGA_NAME</td>
+              <td>Display name of the manga used in announcement messages.</td>
+            </tr>
+            <tr>
+              <td>MANGA_RELEASE_TIME</td>
+              <td>Cron schedule for when the Bot checks for a new chapter (e.g. every Sunday at noon).</td>
+            </tr>
+            <tr class="env-group-row"><td colspan="2" class="env-group">Premium (Sword Bearer) roles</td></tr>
+            <tr>
+              <td>PREMIUM_ROLE_ID</td>
+              <td>The role ID that grants access to premium custom role commands. Eligibility rules (e.g. top 10 most active members) are defined per server by its staff.</td>
+            </tr>
+            <tr>
+              <td>PREMIUM_ANCHOR_ROLE_ID<br>BOTTOM_PREMIUM_ANCHOR_ROLE_ID</td>
+              <td>Top and bottom anchors for premium custom roles, same principle as the booster anchors.</td>
+            </tr>
+            <tr>
+              <td>IGNORED_PREMIUM_ROLES</td>
+              <td>Roles between the premium anchors that users cannot claim.</td>
+            </tr>
+            <tr>
+              <td>PURGE_CHANNELS</td>
+              <td>Explicit allowlist of channel IDs that senior staff are permitted to purge. No other channels can be purged.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="callout">
+          <strong>What this means for you:</strong> if your server is not in <code>GUILD_IDS</code>, the Bot does nothing there. no commands work, no data is collected, no messages are sent. The Bot owner personally controls which servers it operates in.
+        </div>
+      </div>
+    </div>
+
+    <div class="doc-section">
+      <div class="section-header">
+        <span class="section-num">05</span>
+        <h2>Moderation actions</h2>
+      </div>
+      <div class="prose">
+        <p>Moderation commands (mute, kick, ban, unban) are executed by authorised staff members. The Bot acts on instruction, and responsibility for those actions rests with the staff member who issued the command.</p>
+        <p>If you believe a moderation action was applied in error, you may submit an appeal. Appeals are reviewed solely by server staff and are not handled by the Bot owner unless the Bot owner is also a server administrator.</p>
+      </div>
+    </div>
+
+    <div class="doc-section">
+      <div class="section-header">
+        <span class="section-num">06</span>
+        <h2>Availability &amp; changes</h2>
+      </div>
+      <div class="prose">
+        <p>The Bot is provided as-is, free of charge, on a best-effort basis. We do not guarantee uptime, and features may change, be removed, or be temporarily unavailable without prior notice.</p>
+        <p>These Terms may be updated at any time. Continued use of the Bot after changes are posted constitutes acceptance of the updated Terms.</p>
+      </div>
+    </div>
+
+    <div class="doc-section">
+      <div class="section-header">
+        <span class="section-num">07</span>
+        <h2>Limitation of liability</h2>
+      </div>
+      <div class="prose">
+        <p>The Bot is operated by an individual developer. To the maximum extent permitted by law, the Bot owner is not liable for any direct, indirect, or consequential damages arising from your use of the Bot, including moderation actions taken in your server.</p>
+      </div>
+    </div>
+
+    <div class="doc-section">
+      <div class="section-header">
+        <span class="section-num">08</span>
+        <h2>Contact</h2>
+      </div>
+      <div class="prose">
+        <p>For questions about these Terms, reach out on Discord:</p>
+        <div class="contact-block">
+          <div class="contact-info">
+            <span class="platform">Discord</span>
+            <span class="handle">miguelindo</span>
+            <span class="username">User ID: 450842915024142374</span>
+          </div>
+          <a class="btn-dm" href="https://discord.com/users/450842915024142374" target="_blank" rel="noopener noreferrer">Open DM</a>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- PRIVACY POLICY -->
+
+    <div id="privacy" class="doc-title" style="padding-top: clamp(2rem,5vw,3.5rem);">
+      <h2>Privacy Policy</h2>
+      <p>Effective date: August 2026</p>
+    </div>
+
+    <div class="doc-section">
+      <div class="section-header">
+        <span class="section-num">01</span>
+        <h2>What we collect &amp; where it lives</h2>
+      </div>
+      <div class="prose">
+        <p>The Bot collects the minimum data needed to deliver its features. Data is stored in three places depending on the feature:</p>
+
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Purpose</th>
+              <th>Where stored</th>
+              <th>Retention</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-label="Data">userId</td>
+              <td data-label="Purpose">Links custom role records to their owner</td>
+              <td data-label="Where stored"><span class="storage-where mongo">MongoDB Atlas</span></td>
+              <td data-label="Retention">Until role is deleted or data is cleared</td>
+            </tr>
+            <tr>
+              <td data-label="Data">guildId</td>
+              <td data-label="Purpose">Scopes role records to the correct server</td>
+              <td data-label="Where stored"><span class="storage-where mongo">MongoDB Atlas</span></td>
+              <td data-label="Retention">Until role is deleted or data is cleared</td>
+            </tr>
+            <tr>
+              <td data-label="Data">roleId</td>
+              <td data-label="Purpose">References the Discord role object</td>
+              <td data-label="Where stored"><span class="storage-where mongo">MongoDB Atlas</span></td>
+              <td data-label="Retention">Nulled when boost/premium status ends</td>
+            </tr>
+            <tr>
+              <td data-label="Data">color1 / color2 / type</td>
+              <td data-label="Purpose">Stores chosen role colour settings</td>
+              <td data-label="Where stored"><span class="storage-where mongo">MongoDB Atlas</span></td>
+              <td data-label="Retention">Until role is deleted or data is cleared</td>
+            </tr>
+            <tr>
+              <td data-label="Data">createdAt</td>
+              <td data-label="Purpose">Timestamp when the role record was created</td>
+              <td data-label="Where stored"><span class="storage-where mongo">MongoDB Atlas</span></td>
+              <td data-label="Retention">Until role is deleted or data is cleared</td>
+            </tr>
+            <tr>
+              <td data-label="Data">Mod action logs<br><small>(type, reason, staff, duration, timestamp)</small></td>
+              <td data-label="Purpose">Per-user moderation history for staff review</td>
+              <td data-label="Where stored"><span class="storage-where discord">Discord threads</span></td>
+              <td data-label="Retention">Indefinite (stored in Discord, subject to Discord's own retention)</td>
+            </tr>
+            <tr>
+              <td data-label="Data">Appeal submissions<br><small>(userId, username, appeal text)</small></td>
+              <td data-label="Purpose">Forwarded to staff review channels</td>
+              <td data-label="Where stored"><span class="storage-where railway">Railway (transit only)</span> &rarr; <span class="storage-where discord">Discord channel</span></td>
+              <td data-label="Retention">Not stored in our database; lives in the Discord appeals channel</td>
+            </tr>
+            <tr>
+              <td data-label="Data">Server config<br><small>(channel IDs, role IDs)</small></td>
+              <td data-label="Purpose">Bot configuration per guild</td>
+              <td data-label="Where stored"><span class="storage-where railway">Railway env vars</span></td>
+              <td data-label="Retention">Until the server is removed from the bot</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="callout">
+          <strong>We do not store message content.</strong> The Bot reads messages only to detect commands (e.g. <code>&createBoosterRole</code>). No message text is logged or saved anywhere by us.
+        </div>
+      </div>
+    </div>
+
+    <div class="doc-section">
+      <div class="section-header">
+        <span class="section-num">02</span>
+        <h2>Scope — which servers are covered</h2>
+      </div>
+      <div class="prose">
+        <p>This Privacy Policy applies only to Discord servers that have been <strong>manually configured</strong> by the Bot owner. The Bot maintains an explicit allowlist of server IDs (<code>GUILD_IDS</code>) set in its environment. It does not respond to, collect data from, or interact with any server that is not on this list.</p>
+        <p>This means:</p>
+        <ul>
+          <li>The Bot cannot be added to an arbitrary server and start collecting data. It will simply do nothing.</li>
+          <li>Every server the Bot operates in has been individually reviewed and set up by the Bot owner, with specific channels, roles, and permissions configured before the Bot becomes active.</li>
+          <li>If you are a server member and your server is configured with this Bot, this policy applies to you. If you are unsure, ask your server administrators.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="doc-section">
+      <div class="section-header">
+        <span class="section-num">03</span>
+        <h2>What we don't collect</h2>
+      </div>
+      <div class="prose">
+        <ul>
+          <li>Message content (beyond detecting command prefixes)</li>
+          <li>Voice activity or call data</li>
+          <li>Presence or online status data</li>
+          <li>IP addresses or device information</li>
+          <li>Any data used to train machine learning or AI models</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="doc-section">
+      <div class="section-header">
+        <span class="section-num">04</span>
+        <h2>Appeals &amp; how they're handled</h2>
+      </div>
+      <div class="prose">
+        <p>When a user submits a mute or ban appeal, the following data is transmitted to the Bot's server hosted on Railway:</p>
+        <ul>
+          <li>Discord user ID and username</li>
+          <li>Appeal answers (why they were muted or banned, why the appeal should be accepted, and any additional context)</li>
+        </ul>
+        <p>This data is <strong>not stored in our database</strong>. It is processed in memory on Railway and immediately forwarded to the relevant server's appeals channel as a Discord embed. From that point it exists only within Discord and is subject to <a href="https://discord.com/privacy" target="_blank">Discord's Privacy Policy</a>.</p>
+        <p>Appeal responses are reviewed solely by server staff. The Bot owner does not read appeal submissions unless they are also a staff member of that server.</p>
+      </div>
+    </div>
+
+    <div class="doc-section">
+      <div class="section-header">
+        <span class="section-num">05</span>
+        <h2>How data is used</h2>
+      </div>
+      <div class="prose">
+        <p>Stored data is used exclusively to operate Bot features:</p>
+        <ul>
+          <li>Linking custom roles to their owners so users can edit or delete them at any time.</li>
+          <li>Automatically removing role ownership when a user stops boosting or loses their premium status.</li>
+          <li>Allowing staff to audit and clean up stale role assignments.</li>
+          <li>Building per-user moderation history threads so staff can review past actions across connected servers.</li>
+        </ul>
+        <p>Data is never sold, shared with third parties, or used for any purpose beyond running the Bot.</p>
+      </div>
+    </div>
+
+    <div class="doc-section">
+      <div class="section-header">
+        <span class="section-num">06</span>
+        <h2>Data storage &amp; security</h2>
+      </div>
+      <div class="prose">
+        <p><strong>MongoDB Atlas</strong> stores role data and encrypts everything at rest (AES-256) and in transit (TLS). The database is not publicly accessible.</p>
+        <p><strong>Railway</strong> is the Bot's runtime environment. Server configuration (channel IDs, role IDs) is stored as environment variables on Railway, which are encrypted at rest. No user-identifying data is stored persistently on Railway.</p>
+        <p><strong>Discord</strong> hosts moderation logs and appeal submissions. Their security is governed by <a href="https://discord.com/privacy" target="_blank">Discord's Privacy Policy</a>.</p>
+        <p>While we take reasonable precautions, no system is completely immune to security incidents. If you have concerns, contact us using the details below.</p>
+      </div>
+    </div>
+
+    <div class="doc-section">
+      <div class="section-header">
+        <span class="section-num">07</span>
+        <h2>Your rights &amp; data deletion</h2>
+      </div>
+      <div class="prose">
+        <p>You can remove your own role data in two ways:</p>
+        <ul>
+          <li><strong>Self-service:</strong> run <code>&deleteBoosterRole</code> or <code>&deletePremiumRole</code> in any server where the Bot is active. This deletes your Discord role and removes your record from the database immediately.</li>
+          <li><strong>Manual request:</strong> contact the Bot owner on Discord (see below) to request full deletion of any data associated with your user ID.</li>
+        </ul>
+        <div class="callout">
+          When your boost or Sword Bearer status expires, your role ownership in the database is automatically cleared. The custom role itself is kept, but it is no longer linked to you. This happens automatically and you do not need to do anything.
+        </div>
+        <p>Moderation log threads in Discord can be requested for deletion by contacting the relevant server's staff or the Bot owner. Note that deleting a Discord thread permanently removes that mod history.</p>
+      </div>
+    </div>
+
+    <div class="doc-section">
+      <div class="section-header">
+        <span class="section-num">08</span>
+        <h2>Third-party services</h2>
+      </div>
+      <div class="prose">
+        <p>The Bot interacts with the following external services, each of which has its own privacy policy:</p>
+        <ul>
+          <li><strong>Discord API</strong> — all bot activity operates through Discord's API. <a href="https://discord.com/privacy" target="_blank">Discord Privacy Policy &rarr;</a></li>
+          <li><strong>MongoDB Atlas</strong> — database hosting for role data. <a href="https://www.mongodb.com/legal/privacy-policy" target="_blank">MongoDB Privacy Policy &rarr;</a></li>
+          <li><strong>Railway</strong> — bot hosting and runtime environment. <a href="https://railway.app/legal/privacy" target="_blank">Railway Privacy Policy &rarr;</a></li>
+          <li><strong>MangaPlus API</strong> — used to fetch manga chapter release information. No user data is sent to MangaPlus.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="doc-section">
+      <div class="section-header">
+        <span class="section-num">09</span>
+        <h2>Children's privacy</h2>
+      </div>
+      <div class="prose">
+        <p>The Bot is not directed at children under 13. If you believe a child under 13 has submitted data through the Bot, please contact us and we will delete it promptly. This aligns with Discord's own minimum age requirements.</p>
+      </div>
+    </div>
+
+    <div class="doc-section">
+      <div class="section-header">
+        <span class="section-num">10</span>
+        <h2>Changes to this policy</h2>
+      </div>
+      <div class="prose">
+        <p>This Privacy Policy may be updated from time to time. When changes are made, the "Last updated" date at the top of this page will be revised. Continued use of the Bot after an update constitutes acceptance of the revised policy.</p>
+      </div>
+    </div>
+
+    <div class="doc-section">
+      <div class="section-header">
+        <span class="section-num">11</span>
+        <h2>Contact</h2>
+      </div>
+      <div class="prose">
+        <p>For privacy questions, data deletion requests, or anything else related to this policy:</p>
+        <div class="contact-block">
+          <div class="contact-info">
+            <span class="platform">Discord</span>
+            <span class="handle">miguelindo</span>
+            <span class="username">User ID: 450842915024142374</span>
+          </div>
+          <a class="btn-dm" href="https://discord.com/users/450842915024142374" target="_blank" rel="noopener noreferrer">Open DM</a>
+        </div>
+        <p style="margin-top: 1rem; color: var(--muted); font-size: 12px;">You can send a friend request or DM directly if we share a server.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    <p>2026 Miguelindo's Staff Bot — Private bot, not affiliated with Discord Inc.</p>
+    <p>Last updated: August 2026</p>
+  </footer>
+
+  <script>
+    const btnScanlines = document.getElementById('btn-scanlines');
+    const btnTheme     = document.getElementById('btn-theme');
+    let scanlines = true;
+    let dark      = true;
+
+    btnScanlines.addEventListener('click', () => {
+      scanlines = !scanlines;
+      document.body.classList.toggle('no-scanlines', !scanlines);
+      btnScanlines.textContent = 'CRT: ' + (scanlines ? 'on' : 'off');
+    });
+
+    btnTheme.addEventListener('click', () => {
+      dark = !dark;
+      document.documentElement.classList.toggle('light', !dark);
+      btnTheme.textContent = dark ? 'dark' : 'light';
+    });
+  </script>
+
+</body>
+</html>
